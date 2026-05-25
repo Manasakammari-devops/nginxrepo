@@ -1,0 +1,752 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>CineMagic - Book Your Movie Tickets</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(145deg, #0b0e1a 0%, #0f1322 100%);
+            color: #f0f3fa;
+            padding: 2rem 1.5rem;
+            min-height: 100vh;
+        }
+
+        /* main container */
+        .app-container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        /* header */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            flex-wrap: wrap;
+            margin-bottom: 2.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 2px solid rgba(255, 215, 0, 0.3);
+        }
+
+        .logo h1 {
+            font-size: 2rem;
+            letter-spacing: -0.5px;
+            background: linear-gradient(135deg, #FFE6B0, #FFB347);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            font-weight: 700;
+        }
+
+        .logo p {
+            font-size: 0.8rem;
+            color: #9aa3c2;
+        }
+
+        .booking-summary {
+            background: rgba(20, 25, 45, 0.8);
+            backdrop-filter: blur(4px);
+            padding: 0.6rem 1.2rem;
+            border-radius: 60px;
+            font-size: 0.9rem;
+            border: 1px solid rgba(255, 180, 71, 0.4);
+        }
+
+        .booking-summary span {
+            font-weight: 700;
+            color: #FFB347;
+        }
+
+        /* movie grid */
+        .movies-section {
+            margin-bottom: 2.8rem;
+        }
+
+        .section-title {
+            font-size: 1.8rem;
+            font-weight: 600;
+            margin-bottom: 1.2rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .section-title i {
+            font-size: 1.6rem;
+        }
+
+        .movies-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+            gap: 1.8rem;
+        }
+
+        .movie-card {
+            background: #11161f;
+            border-radius: 28px;
+            overflow: hidden;
+            transition: all 0.25s ease;
+            cursor: pointer;
+            border: 1px solid #262e3e;
+            box-shadow: 0 12px 24px -12px rgba(0, 0, 0, 0.5);
+        }
+
+        .movie-card:hover {
+            transform: translateY(-6px);
+            border-color: #FFB347;
+            box-shadow: 0 20px 30px -12px rgba(0, 0, 0, 0.6);
+        }
+
+        .movie-poster {
+            height: 280px;
+            background-size: cover;
+            background-position: center;
+            position: relative;
+            background-color: #1e2533;
+        }
+
+        .movie-badge {
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            background: #FFB347;
+            color: #0b0e1a;
+            font-weight: bold;
+            padding: 4px 10px;
+            border-radius: 40px;
+            font-size: 0.7rem;
+        }
+
+        .movie-info {
+            padding: 1rem 1rem 1.2rem;
+        }
+
+        .movie-title {
+            font-weight: 700;
+            font-size: 1.2rem;
+            margin-bottom: 0.3rem;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .movie-meta {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.75rem;
+            color: #a6b0ce;
+            margin: 0.6rem 0;
+        }
+
+        .price {
+            font-weight: 700;
+            color: #FFB347;
+            font-size: 1rem;
+        }
+
+        .selected-movie {
+            border: 2px solid #FFB347;
+            background: #18202b;
+        }
+
+        /* booking panel */
+        .booking-panel {
+            background: rgba(12, 16, 28, 0.85);
+            backdrop-filter: blur(12px);
+            border-radius: 2rem;
+            padding: 1.8rem;
+            margin-top: 1rem;
+            border: 1px solid #2a3347;
+            box-shadow: 0 25px 40px -12px black;
+        }
+
+        .panel-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .selected-movie-name {
+            font-size: 1.5rem;
+            font-weight: 600;
+        }
+
+        .reset-btn {
+            background: rgba(255, 75, 75, 0.2);
+            border: 1px solid #ff5e5e;
+            color: #ffa2a2;
+            padding: 0.4rem 1rem;
+            border-radius: 40px;
+            cursor: pointer;
+            transition: 0.2s;
+            font-weight: 500;
+        }
+
+        .reset-btn:hover {
+            background: #ff5e5e;
+            color: white;
+        }
+
+        /* seat layout */
+        .screen-container {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .screen {
+            background: #222b3b;
+            width: 70%;
+            margin: 0 auto;
+            padding: 0.5rem;
+            border-radius: 12px;
+            font-size: 0.8rem;
+            letter-spacing: 4px;
+            color: #b9c7e2;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+        }
+
+        .seats-grid {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.6rem;
+            margin: 1.8rem 0;
+            overflow-x: auto;
+            padding-bottom: 0.8rem;
+        }
+
+        .seat-row {
+            display: flex;
+            gap: 0.6rem;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .seat {
+            width: 42px;
+            height: 42px;
+            background: #2a3347;
+            border-radius: 14px 14px 18px 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.7rem;
+            font-weight: 600;
+            color: #bfc9e6;
+            cursor: pointer;
+            transition: 0.1s linear;
+            border: 1px solid #3f4a60;
+        }
+
+        .seat.available:hover {
+            background: #3e4b67;
+            transform: scale(1.02);
+            border-color: #FFB347;
+        }
+
+        .seat.selected {
+            background: #FFB347;
+            color: #1a1f2c;
+            border-color: #FFD966;
+            box-shadow: 0 0 5px #ffb347aa;
+        }
+
+        .seat.booked {
+            background: #4c3b2c;
+            border-color: #6b4c2c;
+            color: #a5825e;
+            cursor: not-allowed;
+            opacity: 0.7;
+            text-decoration: line-through;
+        }
+
+        .seat-layout-legend {
+            display: flex;
+            justify-content: center;
+            gap: 1.2rem;
+            flex-wrap: wrap;
+            margin: 1.2rem 0;
+            font-size: 0.75rem;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+
+        .legend-seat {
+            width: 25px;
+            height: 25px;
+            border-radius: 8px;
+        }
+
+        /* booking info */
+        .booking-info {
+            background: #0a0e18;
+            border-radius: 1.2rem;
+            padding: 1rem 1.5rem;
+            margin: 1.2rem 0;
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 1rem;
+            align-items: center;
+        }
+
+        .ticket-details p {
+            margin: 0.2rem 0;
+        }
+
+        .total-price {
+            font-size: 1.6rem;
+            font-weight: 700;
+            color: #FFD966;
+        }
+
+        .confirm-btn {
+            background: linear-gradient(95deg, #FFB347, #FF8C1A);
+            border: none;
+            padding: 0.8rem 2rem;
+            font-size: 1rem;
+            font-weight: bold;
+            border-radius: 48px;
+            color: #111;
+            cursor: pointer;
+            transition: 0.2s;
+            box-shadow: 0 4px 12px rgba(255, 140, 26, 0.3);
+        }
+
+        .confirm-btn:active {
+            transform: scale(0.96);
+        }
+
+        .confirm-btn:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .toast-message {
+            position: fixed;
+            bottom: 2rem;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #2e2f3ecc;
+            backdrop-filter: blur(12px);
+            padding: 0.8rem 1.8rem;
+            border-radius: 60px;
+            font-weight: 500;
+            color: white;
+            z-index: 1000;
+            border-left: 5px solid #FFB347;
+            pointer-events: none;
+            transition: 0.2s;
+        }
+
+        @media (max-width: 760px) {
+            body {
+                padding: 1rem;
+            }
+            .seat {
+                width: 34px;
+                height: 34px;
+                font-size: 0.6rem;
+            }
+            .movie-title {
+                font-size: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="app-container">
+    <div class="header">
+        <div class="logo">
+            <h1>🎬 CineMagic</h1>
+            <p>reserve your seat, experience the magic</p>
+        </div>
+        <div class="booking-summary" id="cartSummary">
+            🎟️ 0 tickets selected
+        </div>
+    </div>
+
+    <!-- Movies section -->
+    <div class="movies-section">
+        <div class="section-title">
+            <span>🍿</span> Now Showing
+        </div>
+        <div class="movies-grid" id="moviesGrid"></div>
+    </div>
+
+    <!-- Booking panel (seat selection + confirmation) -->
+    <div class="booking-panel" id="bookingPanel">
+        <div class="panel-header">
+            <div class="selected-movie-name" id="selectedMovieTitle">No movie selected</div>
+            <button class="reset-btn" id="clearSelectionBtn">⟳ Clear seats</button>
+        </div>
+
+        <!-- seat map area -->
+        <div id="seatMapContainer" style="min-height: 280px;">
+            <div style="text-align: center; opacity: 0.7;">⬆️ Select a movie to see seat layout</div>
+        </div>
+
+        <!-- legend & booking summary -->
+        <div class="booking-info" id="bookingInfo" style="display: none;">
+            <div class="ticket-details">
+                <p>🎟️ Selected seats: <strong id="selectedSeatsList">—</strong></p>
+                <p>🎬 Movie: <span id="infoMovieTitle">—</span> &nbsp;| 💵 Price per seat: ₹<span id="infoTicketPrice">0</span></p>
+            </div>
+            <div class="total-price" id="totalPriceDisplay">₹ 0</div>
+        </div>
+        <div style="display: flex; justify-content: flex-end;">
+            <button class="confirm-btn" id="confirmBookingBtn" disabled>Confirm Booking ✨</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    // ---------- MOVIE DATABASE ----------
+    const movies = [
+        { id: 1, title: "Interstellar Odyssey", genre: "Sci-Fi", duration: "2h 48m", price: 320, poster: "https://placehold.co/400x560/1e2a3a/FFB347?text=INTERSTELLAR" },
+        { id: 2, title: "Shadow of the Samurai", genre: "Action", duration: "2h 15m", price: 280, poster: "https://placehold.co/400x560/2a1e2a/FFB347?text=SAMURAI" },
+        { id: 3, title: "Love in Tokyo Rain", genre: "Romance", duration: "2h 05m", price: 260, poster: "https://placehold.co/400x560/1e2f2a/FFB347?text=TOKYO+RAIN" },
+        { id: 4, title: "Haunted Mansion 3D", genre: "Horror", duration: "1h 55m", price: 300, poster: "https://placehold.co/400x560/2a1e1e/FFB347?text=HAUNTED" },
+        { id: 5, title: "Fast & Futuristic", genre: "Action", duration: "2h 20m", price: 340, poster: "https://placehold.co/400x560/162235/FFB347?text=FURIOUS" },
+        { id: 6, title: "The Last Laugh", genre: "Comedy", duration: "1h 50m", price: 250, poster: "https://placehold.co/400x560/253516/FFB347?text=LAUGH" }
+    ];
+
+    // Seat matrix configuration: rows A-J (10 rows) x 8 seats each
+    const ROWS = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J'];
+    const SEATS_PER_ROW = 8;
+
+    // Global app state
+    let selectedMovieId = null;             // currently active movie id
+    let seatStatus = {};                   // format: { "movieId_row_col": "booked" } or "available" (default available)
+    let currentSelectedSeats = new Set();   // stores seat keys e.g. "A_3" for selected movie
+
+    // Helper: generate unique seat key for a movie (so each movie has independent seat map)
+    function getSeatKey(movieId, row, col) {
+        return `${movieId}_${row}_${col}`;
+    }
+
+    // Initialize seat status for all movies (all available)
+    function initAllSeats() {
+        movies.forEach(movie => {
+            for(let r of ROWS) {
+                for(let c = 1; c <= SEATS_PER_ROW; c++) {
+                    const key = getSeatKey(movie.id, r, c);
+                    if(!seatStatus[key]) seatStatus[key] = "available";
+                }
+            }
+        });
+        // Pre-book few seats for demo: for movie id 1 (Interstellar) some seats booked
+        const demoBookings = [
+            { mid: 1, row: 'C', col: 3 }, { mid: 1, row: 'C', col: 4 }, { mid: 1, row: 'D', col: 5 },
+            { mid: 2, row: 'B', col: 2 }, { mid: 2, row: 'B', col: 3 }, { mid: 3, row: 'E', col: 6 }
+        ];
+        demoBookings.forEach(b => {
+            const key = getSeatKey(b.mid, b.row, b.col);
+            seatStatus[key] = "booked";
+        });
+    }
+    initAllSeats();
+
+    // Helper to get seat status for current movie
+    function isSeatBooked(movieId, row, col) {
+        const key = getSeatKey(movieId, row, col);
+        return seatStatus[key] === "booked";
+    }
+
+    function isSeatAvailable(movieId, row, col) {
+        const key = getSeatKey(movieId, row, col);
+        return seatStatus[key] === "available";
+    }
+
+    function setSeatStatus(movieId, row, col, status) {
+        const key = getSeatKey(movieId, row, col);
+        seatStatus[key] = status;
+    }
+
+    // Book seats (confirm)
+    function bookSelectedSeats(movieId, selectedSet) {
+        let bookedCount = 0;
+        for(let seatKey of selectedSet) {
+            const [row, colNum] = seatKey.split('_');
+            const col = parseInt(colNum, 10);
+            if(isSeatAvailable(movieId, row, col)) {
+                setSeatStatus(movieId, row, col, "booked");
+                bookedCount++;
+            }
+        }
+        return bookedCount;
+    }
+
+    // Render movies grid with highlight current selected
+    function renderMovies() {
+        const grid = document.getElementById('moviesGrid');
+        grid.innerHTML = '';
+        movies.forEach(movie => {
+            const card = document.createElement('div');
+            card.className = `movie-card ${selectedMovieId === movie.id ? 'selected-movie' : ''}`;
+            card.setAttribute('data-movie-id', movie.id);
+            card.innerHTML = `
+                <div class="movie-poster" style="background-image: url('${movie.poster}'); background-size: cover;">
+                    <div class="movie-badge">${movie.genre}</div>
+                </div>
+                <div class="movie-info">
+                    <div class="movie-title">${movie.title}</div>
+                    <div class="movie-meta">
+                        <span>⏱️ ${movie.duration}</span>
+                        <span class="price">₹${movie.price}</span>
+                    </div>
+                </div>
+            `;
+            card.addEventListener('click', (e) => {
+                e.stopPropagation();
+                selectMovie(movie.id);
+            });
+            grid.appendChild(card);
+        });
+    }
+
+    // Select a movie and reset seat selection for that movie
+    function selectMovie(movieId) {
+        if(selectedMovieId === movieId) return;
+        selectedMovieId = movieId;
+        // clear current selected seats (for previous movie)
+        currentSelectedSeats.clear();
+        updateBookingSummaryUI();
+        renderMovies();        // re-render to show highlight
+        renderSeatMapForMovie();
+        updatePanelDisplay();
+    }
+
+    // Build seat layout dynamically
+    function renderSeatMapForMovie() {
+        const container = document.getElementById('seatMapContainer');
+        if(!selectedMovieId) {
+            container.innerHTML = `<div style="text-align: center; opacity: 0.7;">🎬 Please select a movie to view seats</div>`;
+            document.getElementById('bookingInfo').style.display = 'none';
+            return;
+        }
+
+        const movie = movies.find(m => m.id === selectedMovieId);
+        if(!movie) return;
+
+        let html = `<div class="screen-container"><div class="screen">🎥 SCREEN 🎥</div></div>`;
+        html += `<div class="seats-grid">`;
+        for(let row of ROWS) {
+            html += `<div class="seat-row">`;
+            html += `<div style="width: 30px; font-weight: 600; color:#CFD6EE;">${row}</div>`;
+            for(let col = 1; col <= SEATS_PER_ROW; col++) {
+                const booked = isSeatBooked(selectedMovieId, row, col);
+                const seatIdentifier = `${row}_${col}`;
+                const isSelected = currentSelectedSeats.has(seatIdentifier);
+                let seatClass = 'seat';
+                let seatStatusText = '';
+                if(booked) {
+                    seatClass += ' booked';
+                    seatStatusText = '🚫';
+                } else if(isSelected) {
+                    seatClass += ' selected';
+                    seatStatusText = '✓';
+                } else {
+                    seatClass += ' available';
+                    seatStatusText = col;
+                }
+                // disabled if booked
+                const onClickAttr = !booked ? `onclick="window.toggleSeat('${row}', ${col})"` : '';
+                html += `<div class="${seatClass}" ${onClickAttr} data-row="${row}" data-col="${col}">${seatStatusText}</div>`;
+            }
+            html += `</div>`;
+        }
+        html += `</div>`;
+        html += `<div class="seat-layout-legend">
+                    <div class="legend-item"><div class="legend-seat" style="background:#2a3347;"></div> Available</div>
+                    <div class="legend-item"><div class="legend-seat" style="background:#FFB347;"></div> Selected</div>
+                    <div class="legend-item"><div class="legend-seat" style="background:#4c3b2c;"></div> Booked</div>
+                 </div>`;
+        container.innerHTML = html;
+        document.getElementById('bookingInfo').style.display = 'flex';
+        updatePanelDisplay();
+    }
+
+    // Toggle seat selection (global function)
+    window.toggleSeat = function(row, col) {
+        if(!selectedMovieId) {
+            showToast("Please select a movie first", 1500);
+            return;
+        }
+        const seatKey = `${row}_${col}`;
+        // check if already booked
+        if(isSeatBooked(selectedMovieId, row, col)) {
+            showToast(`Seat ${row}${col} is already booked!`, 1200);
+            return;
+        }
+        if(currentSelectedSeats.has(seatKey)) {
+            currentSelectedSeats.delete(seatKey);
+        } else {
+            // optional: limit max seats? but no hard limit
+            currentSelectedSeats.add(seatKey);
+        }
+        updateBookingSummaryUI();
+        renderSeatMapForMovie();   // re-render seat map for fresh UI
+    };
+
+    // Update total price, summary text, cart summary header, confirm button state
+    function updateBookingSummaryUI() {
+        if(!selectedMovieId) {
+            document.getElementById('cartSummary').innerHTML = `🎟️ 0 tickets selected`;
+            return;
+        }
+        const movie = movies.find(m => m.id === selectedMovieId);
+        if(!movie) return;
+        const count = currentSelectedSeats.size;
+        const total = count * movie.price;
+        document.getElementById('cartSummary').innerHTML = `🎟️ ${count} ticket${count !== 1 ? 's' : ''} · ₹${total}`;
+        // update booking info panel
+        const seatArray = Array.from(currentSelectedSeats).sort();
+        const seatDisplay = seatArray.length ? seatArray.join(', ') : '—';
+        document.getElementById('selectedSeatsList').innerText = seatDisplay;
+        document.getElementById('infoMovieTitle').innerText = movie.title;
+        document.getElementById('infoTicketPrice').innerText = movie.price;
+        document.getElementById('totalPriceDisplay').innerHTML = `₹ ${total}`;
+        const confirmBtn = document.getElementById('confirmBookingBtn');
+        if(count === 0) {
+            confirmBtn.disabled = true;
+        } else {
+            confirmBtn.disabled = false;
+        }
+    }
+
+    function updatePanelDisplay() {
+        if(!selectedMovieId) {
+            document.getElementById('selectedMovieTitle').innerText = "No movie selected";
+            updateBookingSummaryUI();
+            return;
+        }
+        const movie = movies.find(m => m.id === selectedMovieId);
+        if(movie) document.getElementById('selectedMovieTitle').innerText = `${movie.title} (₹${movie.price})`;
+        updateBookingSummaryUI();
+    }
+
+    // clear all selected seats for current movie
+    function clearCurrentSeats() {
+        if(!selectedMovieId) {
+            showToast("No movie selected to clear seats", 1000);
+            return;
+        }
+        if(currentSelectedSeats.size === 0) {
+            showToast("No seats selected", 800);
+            return;
+        }
+        currentSelectedSeats.clear();
+        renderSeatMapForMovie();
+        updateBookingSummaryUI();
+        showToast("All selected seats cleared", 1200);
+    }
+
+    // confirm booking action
+    function confirmBooking() {
+        if(!selectedMovieId) {
+            showToast("Please select a movie first", 1500);
+            return;
+        }
+        if(currentSelectedSeats.size === 0) {
+            showToast("No seats selected to book", 1500);
+            return;
+        }
+        const movie = movies.find(m => m.id === selectedMovieId);
+        const selectedSeatsCopy = Array.from(currentSelectedSeats);
+        // double-check each seat is still available (avoid race condition)
+        let allAvailable = true;
+        for(let seatKey of selectedSeatsCopy) {
+            const [row, colNum] = seatKey.split('_');
+            const col = parseInt(colNum,10);
+            if(isSeatBooked(selectedMovieId, row, col)) {
+                allAvailable = false;
+                break;
+            }
+        }
+        if(!allAvailable) {
+            showToast("Some seats became unavailable! please reload selection", 2000);
+            // refresh seat map & clear invalid selections
+            const stillValid = new Set();
+            for(let seatKey of currentSelectedSeats) {
+                const [row, col] = seatKey.split('_');
+                if(isSeatAvailable(selectedMovieId, row, parseInt(col,10))) stillValid.add(seatKey);
+            }
+            currentSelectedSeats = stillValid;
+            renderSeatMapForMovie();
+            updateBookingSummaryUI();
+            return;
+        }
+
+        // proceed to book
+        const bookedCount = bookSelectedSeats(selectedMovieId, currentSelectedSeats);
+        if(bookedCount === currentSelectedSeats.size) {
+            const totalAmount = bookedCount * movie.price;
+            showToast(`✅ Booking confirmed! ${bookedCount} seat(s) for ${movie.title} · ₹${totalAmount}`, 3000);
+            // after booking, clear current selections and refresh seat map
+            currentSelectedSeats.clear();
+            renderSeatMapForMovie();
+            updateBookingSummaryUI();
+            // also re-render movies grid (no external effect but consistent)
+            renderMovies();
+        } else {
+            showToast("Booking error, some seats already booked. Please try again", 2000);
+            // refresh map
+            renderSeatMapForMovie();
+            updateBookingSummaryUI();
+        }
+    }
+
+    // toast helper
+    let toastTimeout = null;
+    function showToast(msg, duration = 2000) {
+        let toastEl = document.getElementById('dynamicToast');
+        if(!toastEl) {
+            toastEl = document.createElement('div');
+            toastEl.id = 'dynamicToast';
+            toastEl.className = 'toast-message';
+            document.body.appendChild(toastEl);
+        }
+        toastEl.innerText = msg;
+        toastEl.style.opacity = '1';
+        if(toastTimeout) clearTimeout(toastTimeout);
+        toastTimeout = setTimeout(() => {
+            toastEl.style.opacity = '0';
+        }, duration);
+    }
+
+    // Event binding and initialisation
+    document.getElementById('clearSelectionBtn').addEventListener('click', clearCurrentSeats);
+    document.getElementById('confirmBookingBtn').addEventListener('click', confirmBooking);
+
+    // initial setup: first movie pre-selected (optional)
+    if(movies.length > 0) {
+        selectedMovieId = movies[0].id;
+        renderMovies();
+        renderSeatMapForMovie();
+        updatePanelDisplay();
+    } else {
+        renderMovies();
+    }
+    // sync summary after load
+    updateBookingSummaryUI();
+</script>
+</body>
+</html>
